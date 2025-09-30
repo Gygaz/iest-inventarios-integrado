@@ -5,6 +5,10 @@ function EditableTextCell(props){
 
   const [inputToggle, setInputToggle] = useState(false);
 
+  const [edited, setEdited] = useState(false);
+
+  const [localText, setLocalText] = useState(props.spanText);
+
   async function subirCambios() {
 
   }
@@ -18,18 +22,22 @@ function EditableTextCell(props){
   };
 
   const handleInputChange = (e) => {
+    setLocalText(e.target.value);
     props.setValue(e.target.value);
   };
 
   const handleBlur = () => {
     setInputToggle(false);
+    setLocalText(props.spanText);
+    props.setValue("");
   };
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
       setInputToggle(false);
-      props.setNewText(props.value);
-      props.setValue("")
+      props.setNewText(e.target.value); //updates the db value
+      setEdited(true);
+      props.setValue("");
     }
   };
 
@@ -53,7 +61,7 @@ function EditableTextCell(props){
       return(
           <>
             <span onClick={handleCellClick}>
-              {props.defaultText}
+              {localText}
             </span>
           </>
         );
@@ -65,7 +73,7 @@ function EditableTextCell(props){
               overlay={<Tooltip id="tooltip-top">{props.hoverText}</Tooltip>}
             >
               <span onClick={handleCellClick}>
-                {props.defaultText}
+                {localText}
               </span>
             </OverlayTrigger>
           </>

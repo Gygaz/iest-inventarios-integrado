@@ -48,9 +48,9 @@ const poolConfig = process.env.DATABASE_URL ? {
   ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
 } : {
   host: 'localhost',
-  database: 'iestInventarios',
+  database: 'iestinventarios',
   user: 'postgres',
-  password: 'mundo131626%',
+  password: 'Kmbm93213$',
   max: 5,
   connectionTimeoutMillis: 20000
 };

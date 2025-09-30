@@ -43,7 +43,8 @@ function InventarioAreaAdmin(props){
   const [thumbnailPath, setThumbnailPath] = useState("");
 
   const [isAdding, setIsAdding] = useState(false);
-   const [newItem, setNewItem] = useState({
+
+  const [newItem, setNewItem] = useState({
      nombre: '',
      cant: '',
      ruta_img: '',
@@ -51,7 +52,9 @@ function InventarioAreaAdmin(props){
      ruta_img_instructivo: '',
      ruta_pdf_seguridad: '',
      ruta_img_seguridad: ''
-   }); const [newText, setNewText] = useState("");
+   });
+
+  const [newText, setNewText] = useState("");
 
   const fuse = new Fuse(articulos, { 
     keys: ['nombre'],
@@ -84,8 +87,6 @@ function InventarioAreaAdmin(props){
     }
 
     try{
-      //console.log("rowIndex changed: ", rowIndex);
-      //console.log("colName changed: ", colName);
       const apiUrl = process.env.REACT_APP_API_URL || '';
       const response= await fetch(`${apiUrl}/updateChanges`, {
         method: "POST",
@@ -110,7 +111,7 @@ const handleAddItem = async () => {
     formData.append("area", props.area);
     formData.append("nombre", newItem.nombre);
     formData.append("cant", newItem.cant);
-    formData.append("cant_vol", newItem.cant);
+    formData.append("cant_vol", newItem.cant_vol);
     if (newItem.ruta_img) formData.append("ruta_img", newItem.ruta_img);
     if (newItem.ruta_pdf_instructivo) formData.append("ruta_pdf_instructivo", newItem.ruta_pdf_instructivo);
     if (newItem.ruta_pdf_seguridad) formData.append("ruta_pdf_seguridad", newItem.ruta_pdf_seguridad);
@@ -173,74 +174,7 @@ const handleAddItem = async () => {
   }
 
 
-  const handlePdfChange = async (event) => {
-    const input = event.target;
-    const file = input.files[0];
-    if (!file) return;
-
-    const currentColName = colName; // Capture current colName synchronously
-    const currentRowIndex = rowIndex;
-
-    // Upload PDF
-    const pdfFormData = new FormData();
-    pdfFormData.append('pdf', file, file.name);
-
-    try {
-      const apiUrl = process.env.REACT_APP_API_URL || '';
-      const pdfResponse = await fetch(`${apiUrl}/upload-pdf`, {
-        method: 'POST',
-        body: pdfFormData
-      });
-
-      if (!pdfResponse.ok) throw new Error("Error uploading PDF");
-
-      const pdfData = await pdfResponse.json();
-      const uploadedPath = pdfData.path;
-
-      // Immediately update with uploaded PDF path
-      await updateChangesForCell(currentRowIndex, currentColName, uploadedPath);
-
-      // Generate thumbnail from new file
-      const thumbnailUrl = await generatePDFThumbnail(file);
-
-      // Upload thumbnail
-      const blob = await (await fetch(thumbnailUrl)).blob();
-      const formData = new FormData();
-      formData.append('thumbnail', blob, 'thumbnail.png');
-
-      const thumbResponse = await fetch(`${apiUrl}/upload-thumbnail`, {
-        method: 'POST',
-        body: formData,
-      });
-
-      const thumbData = await thumbResponse.json();
-      const thumbPath = thumbData.path;
-
-      // Infer thumbnail column name and update
-      const thumbColName = currentColName === 'ruta_pdf_instructivo' ? 'ruta_img_instructivo' : 'ruta_img_seguridad';
-      await updateChangesForCell(currentRowIndex, thumbColName, thumbPath);
-
-      input.value = null;
-    } catch (error) {
-      console.error("Upload error:", error);
-      alert("Error uploading PDF: " + error.message);
-    }
-  };
   const apiUrl = process.env.REACT_APP_API_URL || '';
-  const updateChangesForCell = async (row, col, value) => {
-    try {
-      const response = await fetch(`${apiUrl}/updateChanges`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rowIndex: row, colName: col, newValue: value })
-      });
-
-      if (!response.ok) throw new Error('Failed to update cell');
-      console.log(`Updated ${col} with value ${value}`);
-    } catch (error) {
-      console.error('Error updating cell:', error);
-    }
-  };
 
   const handleDeleteSelected = async () => {
     try {
@@ -460,7 +394,7 @@ const handleAddItem = async () => {
                       <EditableCell 
                         isEditing={isEditing}
                         hoverText={"Cambiar nombre del articulo"}
-                        defaultText={articulo.nombre}
+                        spanText={articulo.nombre}
                         value={value}
                         setValue={setValue}
                         setNewText={setNewText}
@@ -474,7 +408,7 @@ const handleAddItem = async () => {
                       <EditableCell 
                         isEditing={isEditing}
                         hoverText={"Cambiar cantidad disponible"}
-                        defaultText={articulo.cant}
+                        spanText={articulo.cant}
                         value={value}
                         setValue={setValue}
                         setNewText={setNewText}
@@ -488,13 +422,13 @@ const handleAddItem = async () => {
                       <EditableCell 
                         isEditing={isEditing}
                         hoverText={"Cambiar cantidad disponible"}
-                        defaultText={articulo.cant_vol}
+                        spanText={articulo.cant_vol}
                         value={value}
                         setValue={setValue}
                         setNewText={setNewText}
                         rowIndex={articulo.id}
                         setRowIndex={setRowIndex}
-                        colName={"cant"}
+                        colName={"cant_vol"}
                         setColName={setColName}
                       />
                     }
@@ -502,6 +436,7 @@ const handleAddItem = async () => {
                       <
                         CeldaPdfAdmin
                           setFileSource={setFileSource}
+                          fileSource={fileSource}
                           imgSource={PDFIcon}
                           nombreArticulo={articulo.nombre}
                           setRowIndex={setRowIndex}
@@ -510,7 +445,6 @@ const handleAddItem = async () => {
                           colName={colName}
                           isEditing={isEditing}
                           PDF={articulo.ruta_pdf_instructivo}
-                          onChange={handlePdfChange}
                           db_img={"ruta_img_instructivo"}
                           db_pdf={"ruta_pdf_instructivo"}
                       />
@@ -528,7 +462,6 @@ const handleAddItem = async () => {
                           isEditing={isEditing}
                           PDF={articulo.ruta_pdf_seguridad}
                           fileSource={articulo.ruta_img_seguridad}
-                          onChange={handlePdfChange}
                           db_img={"ruta_img_seguridad"}
                           db_pdf={"ruta_pdf_seguridad"}
                       />

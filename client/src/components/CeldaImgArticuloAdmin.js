@@ -25,6 +25,7 @@ function CeldaImgArticuloAdmin(props) {
     if (file) {
       const formData = new FormData();
       formData.append('archivo', file);
+      console.log(formData);
   
       try {
         const response = await fetch(`${apiUrl}/upload`, {
