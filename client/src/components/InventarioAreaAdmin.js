@@ -382,6 +382,7 @@ const handleAddItem = async () => {
                       <CeldaImgArticuloAdmin
                         isEditing={isEditing} 
                         imgSource={articulo.ruta_img}
+                        setImgSource={setImgSource}
                         setFileSource={setFileSource}
                         rowIndex={articulo.id}
                         setRowIndex={setRowIndex}

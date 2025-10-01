@@ -242,13 +242,29 @@ app.post('/updateChanges', async(req, res) => {
   }
 });
 
+app.post('/updateImg', upload.single('img'), async (req, res) => {
+
+  const id_articulo = req.body.id_articulo;
+
+  const ruta_nueva_img = req.file ? getFileUrl(req, req.file.filename) : null;
+
+  try {
+    const result = await pool.query(
+      `UPDATE articulos SET ruta_img = $1 WHERE id = $2`, [ruta_nueva_img, id_articulo]
+    );
+  } catch (error) {
+    console.error('Error en updateImg:', error);
+    res.status(500).json({ message: 'Error al cambiar la imagen', error: error.message });
+  }
+});
+
 // Add item
 app.post('/addItem', upload.fields([
-  { name: 'ruta_img', maxCount: 1 },
-  { name: 'ruta_pdf_instructivo', maxCount: 1 },
-  { name: 'ruta_img_instructivo', maxCount: 1 },
-  { name: 'ruta_pdf_seguridad', maxCount: 1 },
-  { name: 'ruta_img_seguridad', maxCount: 1 }
+  { name: 'img', maxCount: 1 },
+  { name: 'pdf_instructivo', maxCount: 1 },
+  { name: 'img_instructivo', maxCount: 1 },
+  { name: 'pdf_seguridad', maxCount: 1 },
+  { name: 'img_seguridad', maxCount: 1 }
 ]), async (req, res) => {
   const { area, nombre, cant, capRecipiente } = req.body;
   const cant_num = parseFloat(cant);
@@ -256,11 +272,11 @@ app.post('/addItem', upload.fields([
   const cant_vol = cant_num * capRecipiente_num;
 
   // Convertir archivos a URLs absolutas usando getFileUrl
-  const ruta_img = req.files.ruta_img ? getFileUrl(req, req.files.ruta_img[0].filename) : null;
-  const ruta_pdf_instructivo = req.files.ruta_pdf_instructivo ? getFileUrl(req, req.files.ruta_pdf_instructivo[0].filename) : null;
-  const ruta_img_instructivo = req.files.ruta_img_instructivo?.[0] ? getFileUrl(req, req.files.ruta_img_instructivo[0].filename) : null;
-  const ruta_pdf_seguridad = req.files.ruta_pdf_seguridad ? getFileUrl(req, req.files.ruta_pdf_seguridad[0].filename) : null;
-  const ruta_img_seguridad = req.files.ruta_img_seguridad?.[0] ? getFileUrl(req, req.files.ruta_img_seguridad[0].filename) : null;
+  const ruta_img = req.files.img ? getFileUrl(req, req.files.img[0].filename) : null;
+  const ruta_pdf_instructivo = req.files.pdf_instructivo ? getFileUrl(req, req.files.pdf_instructivo[0].filename) : null;
+  const ruta_img_instructivo = req.files.img_instructivo?.[0] ? getFileUrl(req, req.files.img_instructivo[0].filename) : null;
+  const ruta_pdf_seguridad = req.files.pdf_seguridad ? getFileUrl(req, req.files.pdf_seguridad[0].filename) : null;
+  const ruta_img_seguridad = req.files.img_seguridad?.[0] ? getFileUrl(req, req.files.img_seguridad[0].filename) : null;
 
   try {
     const result = await pool.query(

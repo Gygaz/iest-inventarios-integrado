@@ -1,11 +1,14 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import LogicTitleModal from './LogicTitleBodyModal.js';
 import ImgInventario from './imgInventario.js';
 
 const apiUrl = process.env.REACT_APP_API_URL || '';
 function CeldaImgArticuloAdmin(props) {
+
   const [showModal, setShowModal] = useState(false);
   const [imagePreview, setImagePreview] = useState("");  // Aquí se define el estado de la vista previa
+
+  const [localImage, setLocalImage] = useState(props.imgSource);
 
   const closeModal = () => setShowModal(false);
   const openModal = () => setShowModal(true);
@@ -20,39 +23,50 @@ function CeldaImgArticuloAdmin(props) {
     }
   };
 
-  const handleFileChange = async (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      const formData = new FormData();
-      formData.append('archivo', file);
-      console.log(formData);
-  
+  useEffect(() => {
+    console.log("image changed: ", props.imgSource);
+  }, [props.imgSource]);
+
+  const handleImgChange = async (event) => {
+    const img = event.target.files[0];
+
+    if (img) {
+
+      const previewUrl = URL.createObjectURL(img);
+      setLocalImage(previewUrl);
+
+      const id_articulo = props.rowIndex;
+
+      const imgData = new FormData();
+      imgData.append('img', img);
+      imgData.append('id_articulo', id_articulo);
+
       try {
-        const response = await fetch(`${apiUrl}/upload`, {
+        const response = await fetch(`${apiUrl}/updateImg`, {
           method: 'POST',
-          body: formData
+          body: imgData
         });
   
         if (!response.ok) {
-          throw new Error('Error al subir la imagen');
+          throw new Error('Error al cambiar la imagen');
         }
   
         const data = await response.json();
+
+        const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:3001';
+        setLocalImage(`${BACKEND_URL}/uploads/${data.filename || img.name}`);
   
-        // Usa la URL completa del backend para mostrar la imagen
-        const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3001";
-        props.setImgSource(`${BACKEND_URL}/uploads/${file.name}`);
       } catch (error) {
         console.error('Error al subir la imagen:', error);
       }
     }
-  };
+  }
 
   if (props.isEditing) {
     return (
       <>
         <ImgInventario 
-          imgSource={props.imgSource}
+          imgSource={localImage}
           hoverText="Cambiar Imagen"
           onClick={handleImageClick}
         />
@@ -61,7 +75,7 @@ function CeldaImgArticuloAdmin(props) {
           accept="image/*"
           style={{ display: 'none' }}
           ref={fileInputRef}
-          onChange={handleFileChange}
+          onChange={handleImgChange}
         />
       </>
     );
@@ -69,7 +83,7 @@ function CeldaImgArticuloAdmin(props) {
     return (
       <>
         <ImgInventario
-          imgSource={props.imgSource}
+          imgSource={localImage}
           hoverText="Ampliar Imagen"
           onClick={openModal}
         />
@@ -81,7 +95,7 @@ function CeldaImgArticuloAdmin(props) {
           modalBody={
             <div className="d-flex justify-content-center">
               <img 
-                src={props.imgSource} 
+                src={localImage} 
                 style={{ maxWidth: "50vh" }} 
                 alt="Imagen del artículo"  // Agregamos el alt aquí para accesibilidad
               />
