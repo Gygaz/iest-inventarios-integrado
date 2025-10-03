@@ -1,5 +1,5 @@
 import InventarioArea from '../components/InventarioArea.js'
-import InventarioAreaAdmin from '../components/InventarioAreaAdmin.js';
+import InventarioAreaAdmin from '../components/admin/InventarioAreaAdmin.js';
 import useUserType from '../hooks/useUserType.js';
 
 function Cafeteria(){

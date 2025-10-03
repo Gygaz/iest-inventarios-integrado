@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router-dom';
-import useUserType from '../hooks/useUserType.js';
+import useUserType from '../../hooks/useUserType.js';
 
 export default function RutaAdmin({ children }) {
   const {userType} = useUserType();

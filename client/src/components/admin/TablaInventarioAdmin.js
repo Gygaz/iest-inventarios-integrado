@@ -13,6 +13,7 @@ function TablaInventarioAdmin(props){
             <th>Imagen del Producto o Sustancia</th>
             <th>Nombre del Producto o Sustancia</th>
             <th>Cantidad Disponible (Pieza)</th>
+            <th>Volumen por Pieza (Litros/KG)</th>
             <th>Cantidad Disponible (Litros/KG)</th>
             <th>Instructivo de Trabajo</th>
             <th>Hoja de Datos de Seguridad</th>

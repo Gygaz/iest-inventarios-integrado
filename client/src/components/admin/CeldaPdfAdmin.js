@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import ImgInventario from './imgInventario.js';
-import { buildFileUrl } from '../utils/urlHelper.js';  // Importamos el helper
+import ImgInventario from '../imgInventario.js';
+import { buildFileUrl } from '../../utils/urlHelper.js';  // Importamos el helper
 
 function CeldaPdfAdmin(props) {
   const [edited, setEdited] = useState(false);

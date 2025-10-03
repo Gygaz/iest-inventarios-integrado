@@ -38,6 +38,12 @@ function EditableTextCell(props){
       props.setNewText(e.target.value); //updates the db value
       setEdited(true);
       props.setValue("");
+      props.setResults(prevResults => prevResults.map(
+        row =>
+          row.id === props.rowIndex
+          ? {...row, [props.colName]: props.value}
+          : row
+      ));
     }
   };
 
@@ -47,7 +53,7 @@ function EditableTextCell(props){
           <input
             type="text"
             value={props.value}
-            onChange={handleInputChange}
+            onChange={props.inputChange}
             onBlur={handleBlur}
             onKeyDown={handleKeyDown}
             autoFocus
@@ -61,7 +67,7 @@ function EditableTextCell(props){
       return(
           <>
             <span onClick={handleCellClick}>
-              {localText}
+              {props.spanText}
             </span>
           </>
         );
@@ -73,7 +79,7 @@ function EditableTextCell(props){
               overlay={<Tooltip id="tooltip-top">{props.hoverText}</Tooltip>}
             >
               <span onClick={handleCellClick}>
-                {localText}
+                {props.spanText}
               </span>
             </OverlayTrigger>
           </>

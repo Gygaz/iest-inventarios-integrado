@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
-import LogicTitleModal from './LogicTitleBodyModal.js';
-import ImgInventario from './imgInventario.js';
+import LogicTitleModal from '../LogicTitleBodyModal.js';
+import ImgInventario from '../imgInventario.js';
 
 const apiUrl = process.env.REACT_APP_API_URL || '';
 function CeldaImgArticuloAdmin(props) {

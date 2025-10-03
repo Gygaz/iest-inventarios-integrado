@@ -13,11 +13,9 @@ function FormAgregarArticulo({ area: areaProp, fetchArticulos }) {
     nombre: '',
     cant: '',
     capRecipiente: '',
-    ruta_img: '',
-    ruta_pdf_instructivo: '',
-    ruta_img_instructivo: '',
-    ruta_pdf_seguridad: '',
-    ruta_img_seguridad: '',
+    img: '',
+    pdf_instructivo: '',
+    pdf_seguridad: '',
   });
 
   const handleChange = (e) => {
@@ -48,9 +46,9 @@ function FormAgregarArticulo({ area: areaProp, fetchArticulos }) {
 
     // Append files if they exist
     const fileFields = [
-      'ruta_img',
-      'ruta_pdf_instructivo',
-      'ruta_pdf_seguridad'
+      'img',
+      'pdf_instructivo',
+      'pdf_seguridad'
     ];
     for (const field of fileFields) {
       if (formData[field]) {
@@ -58,26 +56,7 @@ function FormAgregarArticulo({ area: areaProp, fetchArticulos }) {
       }    
     }
 
-    // Generate thumbnails for the PDFs
-    const pdfFieldsWithThumbnails = [
-      { pdfKey: 'ruta_pdf_instructivo', thumbKey: 'ruta_img_instructivo' },
-      { pdfKey: 'ruta_pdf_seguridad', thumbKey: 'ruta_img_seguridad' }
-    ];
-
-    for (const { pdfKey, thumbKey } of pdfFieldsWithThumbnails) {
-      const pdfFile = formData[pdfKey];
-      if (pdfFile) {
-        const thumbnailDataUrl = await generatePDFThumbnail(pdfFile, 0.5);
-
-        // Convert base64 data URL to Blob
-        const res = await fetch(thumbnailDataUrl);
-        const blob = await res.blob();
-
-        // Append thumbnail blob as a file (you can name it however you want)
-        const thumbFile = new File([blob], `${pdfKey}_thumb.png`, { type: 'image/png' });
-        data.append(thumbKey, thumbFile);
-      }
-    }
+    console.log(data);
 
     try {
       const response = await fetch(`${apiUrl}/addItem`, {
@@ -155,7 +134,7 @@ function FormAgregarArticulo({ area: areaProp, fetchArticulos }) {
           </Form.Group>
         </Col>
         <Col>
-            <Form.Label>Litros/KG Recipiente</Form.Label>
+            <Form.Label>Litros/KG por Recipiente</Form.Label>
             <Form.Control
               type="number"
               name="capRecipiente"

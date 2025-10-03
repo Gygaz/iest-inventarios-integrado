@@ -3,19 +3,17 @@ import {FaSave, FaEdit, FaPlus, FaSearch} from 'react-icons/fa';
 import { IoMdAddCircle } from 'react-icons/io';
 import { MdDeleteForever } from 'react-icons/md';
 import { BsEraserFill } from 'react-icons/bs';
-import DefaultNavbar from './navbar';
+import DefaultNavbar from '../navbar';
 import TablaInventarioAdmin from './TablaInventarioAdmin';
 import RenglonArticuloAdmin from './RenglonArticuloAdmin';
-import ImgInventario from '../components/imgInventario';
-import CeldaImgArticuloAdmin from '../components/CeldaImgArticuloAdmin';
-import CeldaPdfAdmin from '../components/CeldaPdfAdmin';
-import EditableCell from '../components/EditableTextCell';
-import FormAgregarArticulo from '../components/FormAgregarArticulo';
-import ModalButton from '../components/ModalButton';
-import PDFIcon from '../assets/pdf.png';
+import ImgInventario from '../imgInventario';
+import CeldaImgArticuloAdmin from './CeldaImgArticuloAdmin';
+import CeldaPdfAdmin from './CeldaPdfAdmin';
+import EditableCell from '../EditableTextCell';
+import FormAgregarArticulo from '../FormAgregarArticulo';
+import ModalButton from '../ModalButton';
+import PDFIcon from '../../assets/pdf.png';
 import Fuse from 'fuse.js' //fuse es la libreria utilizada para hacer fuzzy search en las busquedas
-
-import { generatePDFThumbnail } from '../utils/pdfThumbnailGenerator';
 
 import { useState, useEffect, useRef } from 'react';
 
@@ -28,6 +26,8 @@ function InventarioAreaAdmin(props){
   const [selectedRowsDelete, setSelectedRowsDelete] = useState([]);
 
   const [articulos, setArticulos] = useState([]);
+
+  const [loading, setLoading] = useState(true);
 
   const [rowIndex, setRowIndex] = useState();
 
@@ -71,7 +71,6 @@ function InventarioAreaAdmin(props){
       const apiUrl = process.env.REACT_APP_API_URL || '';
       const response = await fetch(`${apiUrl}/cargarInventario?area=${area}`);
       const data = await response.json();
-      console.log("Fetched data:", data);
       setArticulos(data);  // Update the state with fetched data
     } catch (error) {
       console.error("Error fetching articulos:", error);
@@ -227,7 +226,7 @@ const handleAddItem = async () => {
 
   useEffect(() => {
     if (colName !== "") {
-      console.log("colName colName:", colName);
+      console.log("colName:", colName);
     }
   }, [colName]);
 
@@ -282,6 +281,13 @@ const handleAddItem = async () => {
     }
   }
 
+  useEffect(() => {
+    console.log("Results: ", results);
+    if(results.length != 0){
+      setLoading(false);
+    }
+  }, [results]);
+
   const limpiarBusqueda = () => {
     setSearchText('');
     setResults(articulos);
@@ -293,6 +299,26 @@ const handleAddItem = async () => {
   const clickBusqueda = () => {
     const fuseResults = fuse.search(searchText);
     setResults(fuseResults.map(r => r.item));
+  }
+
+  const handleChange = (e, rowIndex, colName) => {
+    console.log(rowIndex, colName);
+    setValue(e.target.value);
+    if (e.key === 'Enter') {
+      setResults(prevResults => prevResults.map(
+        row =>
+          row.id === rowIndex
+          ? {...row, [colName]: value}
+          : row
+      ))
+    }
+    console.log(value);
+  }
+
+ if (loading){
+    return(
+      <div>Loading</div>
+    )
   }
 
  return(
@@ -324,7 +350,7 @@ const handleAddItem = async () => {
                     style={{ backgroundColor: btnBGColor ,borderColor:'white' }}
                     onClick={toggleEditing} //Boton de editar activa y desactiva modo editar.
                   >
-                    <FaEdit className="pb-1"/>&ensp;Modo Edicion
+                    <FaEdit className="pb-1"/>&ensp;Editar Articulos
                   </Button>
                   <Button
                     style={{ backgroundColor: "red", borderColor: "white" }}
@@ -395,9 +421,11 @@ const handleAddItem = async () => {
                       <EditableCell 
                         isEditing={isEditing}
                         hoverText={"Cambiar nombre del articulo"}
-                        spanText={articulo.nombre}
+                        spanText={results[index]?.nombre ?? "Cargando..."}
                         value={value}
+                        inputChange={(e) => handleChange(e, rowIndex, colName)}
                         setValue={setValue}
+                        setResults={setResults}
                         setNewText={setNewText}
                         rowIndex={articulo.id}
                         setRowIndex={setRowIndex}
@@ -419,11 +447,15 @@ const handleAddItem = async () => {
                         setColName={setColName}
                       />
                     }
-                    cantArticuloVol={
+                    volArticulo={
                       <EditableCell 
                         isEditing={isEditing}
-                        hoverText={"Cambiar cantidad disponible"}
-                        spanText={articulo.cant_vol}
+                        hoverText={"Cambiar volumen del recipiente"}
+                        spanText={
+                          (Number(articulo.cant_vol) - Math.floor(Number(articulo.cant_vol))) !== 0 ?
+                          Number(articulo.cant_vol).toFixed(2) :
+                          articulo.cant_vol
+                        }
                         value={value}
                         setValue={setValue}
                         setNewText={setNewText}
@@ -432,6 +464,14 @@ const handleAddItem = async () => {
                         colName={"cant_vol"}
                         setColName={setColName}
                       />
+                    }
+                    cantArticuloVol={
+                      <span> {
+                          (Number(articulo.cant_vol * articulo.cant) - Math.floor(Number(articulo.cant_vol * articulo.cant))) !== 0 ?
+                          Number(articulo.cant_vol * articulo.cant).toFixed(2) :
+                          articulo.cant_vol * articulo.cant
+                        }
+                      </span>
                     }
                     instructivoArticulo={
                       <

@@ -28,6 +28,7 @@ function RenglonArticuloAdmin(props){
       <td>{props.imgArticulo}</td>
       <td>{props.nombreArticulo}</td>
       <td>{props.cantArticulo}</td>
+      <td>{props.volArticulo}</td>
       <td>{props.cantArticuloVol}</td>
       <td>{props.instructivoArticulo}</td>
       <td>{props.datosSegArticulo}</td>

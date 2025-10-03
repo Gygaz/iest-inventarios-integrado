@@ -7,7 +7,7 @@ import Medicina from './pages/medicina';
 import Gastronomia from './pages/gastronomia';
 import Register from './pages/register'
 import RutaProtegida from './components/rutaProtegida.js'
-import RutaAdmin from './components/rutaAdmin.js'
+import RutaAdmin from './components/admin/rutaAdmin.js'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
